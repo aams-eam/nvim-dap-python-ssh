@@ -173,7 +173,21 @@ end
         ssh_key_pass,
         use_pass,
         config.pythonPath,
-        config.pathMappings[1].remoteRoot .. "/" .. config.program)
+        config.pathMappings[1].remoteRoot .. "/" .. config.program
+      )
+
+       if config.args then
+         local quoted_args = {}
+         for _, arg in ipairs(config.args) do
+            -- Quote each argument to handle spaces, etc.
+            -- This replaces a single quote ' with '\'' (end quote, escaped quote, start quote)
+           table.insert(quoted_args, "'" .. string.gsub(arg, "'", "'\\''") .. "'")
+           end
+
+           if #quoted_args > 0 then
+             ssh_creation_command = ssh_creation_command .. " " .. table.concat(quoted_args, " ")
+           end
+        end
 
        local result = vim.fn.systemlist(ssh_creation_command)
        local error_flag = checkForError(result)
